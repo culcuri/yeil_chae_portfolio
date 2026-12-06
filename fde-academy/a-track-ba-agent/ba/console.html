@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BA 에이전트 콘솔</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;400&family=Space+Grotesk:wght@300;400;500&display=swap">
+<style>
+/* 포트폴리오(yeil-chae.vercel.app)와 같은 디자인 언어 — 차콜 #202427 · 연회색 #F5F5F5 두 색만, 강조는 색 대신 반전(검정 칸) */
+:root{--k:#202427;--g:#F5F5F5;--panel:#FFFFFF;--tx:#4A5054;--ink:#202427;--mute:#767C80;--line:#CBCFD2;--soft:#ECEEEF;--mono:"Martian Mono",Pretendard,ui-monospace,monospace;--disp:"Space Grotesk",Pretendard,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:Pretendard,system-ui,sans-serif;background:var(--g);color:var(--tx);font-size:14px;line-height:1.55}
+header{display:flex;align-items:center;gap:14px;padding:14px 24px;background:var(--k);color:#D2D5D7}
+header .ey{font-family:var(--mono);font-size:11px;color:#A2A8AC;text-transform:uppercase;letter-spacing:.04em}
+header h1{font-size:15px;margin:0;font-weight:500;color:#F5F5F5}
+header .tag{font-family:var(--mono);font-size:10.5px;border:1px solid #4A5156;color:#A2A8AC;padding:2px 8px;text-transform:uppercase}
+header .sp{flex:1}
+header label{font-family:var(--mono);font-size:11.5px;display:flex;gap:8px;align-items:center;cursor:pointer;color:#D2D5D7;border:1px solid #4A5156;padding:5px 11px}
+main{display:grid;grid-template-columns:360px 1fr;gap:16px;padding:16px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);padding:18px;margin-bottom:16px}
+h2{font-family:var(--mono);font-size:11px;margin:0 0 12px;color:var(--mute);font-weight:400;letter-spacing:.02em;text-transform:uppercase}
+ul.tk{list-style:none;margin:0;padding:0}ul.tk li{padding:11px 12px;cursor:pointer;border-top:1px solid var(--line)}ul.tk li:first-child{border-top:0}
+ul.tk li:hover{background:var(--soft)}ul.tk li.on{background:var(--k);color:#D2D5D7}ul.tk li.on .t{color:#F5F5F5}ul.tk li.on .k{color:#A2A8AC}
+.k{font-family:var(--mono);font-size:11px;color:var(--mute)}.t{font-weight:600;color:var(--ink)}
+.badge{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:400;padding:1px 7px;margin-left:8px;border:1px solid var(--ink);color:var(--ink);vertical-align:1px}
+.s-READY,.s-READY_2{background:var(--ink);color:#F5F5F5}.s-ESCALATED{border-style:dashed;border-color:var(--mute);color:var(--mute)}.s-BLOCKED{border-width:3px;border-style:double}
+ul.tk li.on .badge{border-color:#F5F5F5;color:#F5F5F5}ul.tk li.on .s-READY,ul.tk li.on .s-READY_2{background:#F5F5F5;color:var(--k)}
+input,textarea{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:0;margin-bottom:8px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--ink)}textarea{min-height:90px;resize:vertical}
+button{font:inherit;font-weight:500;border:1px solid var(--k);border-radius:0;padding:9px 16px;background:var(--k);color:#F5F5F5;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}button:disabled{opacity:.5;cursor:wait}
+.tabs{display:flex;margin-bottom:16px;border:1px solid var(--line);width:max-content;max-width:100%;background:var(--panel)}
+.tabs button{font-family:var(--mono);background:transparent;color:var(--mute);border:0;border-right:1px solid var(--line);font-size:11.5px;font-weight:400;padding:10px 16px}
+.tabs button:last-child{border-right:0}.tabs button.on{background:var(--k);color:#F5F5F5}
+.head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.big{font-family:var(--disp);font-size:24px;font-weight:400;color:var(--ink);letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;margin:10px 0;border:1px solid var(--line);width:max-content;max-width:100%}
+.chip{font-family:var(--mono);font-size:11px;padding:4px 10px;border-right:1px solid var(--line);color:var(--tx)}.chip:last-child{border-right:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+ol,ul.plain{margin:4px 0 0;padding-left:18px}ul.plain li{margin:3px 0}.ask li{color:var(--ink);font-weight:600}
+.chk{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--soft);align-items:flex-start}
+.chk b{flex:0 0 54px;font-family:var(--mono);font-size:10.5px;font-weight:400;text-align:center;padding:1px 0;border:1px solid var(--ink);color:var(--ink)}
+.chk b.fail{background:var(--ink);color:#F5F5F5}.pass{color:var(--ink)}.fail{color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.res a[href^="/files/"]{display:inline-block;font-family:var(--mono);font-size:11.5px;border:1px solid var(--ink);padding:7px 12px;color:var(--ink);text-decoration:none}
+.res a[href^="/files/"]:hover{background:var(--ink);color:#F5F5F5}
+pre{white-space:pre-wrap;background:var(--g);border:1px solid var(--line);padding:12px;font:12px/1.6 ui-monospace,Menlo,monospace;margin:0;max-height:340px;overflow:auto;color:var(--tx)}
+.tl{width:100%;border-collapse:collapse;font-size:12px}.tl td,.tl th{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tl th,table.ev th{font-family:var(--mono);font-size:10.5px;color:var(--mute);font-weight:400;border-bottom:1px solid var(--ink)}
+.who{font-family:var(--mono);font-size:10px;padding:1px 7px;border:1px solid var(--ink);white-space:nowrap;display:inline-block;color:var(--ink)}
+.w-jev{background:#E2E5E7;border-color:#E2E5E7}.w-llm{background:#8A9094;border-color:#8A9094;color:#fff}.w-human{background:var(--ink);color:#F5F5F5}
+.out{color:var(--mute);word-break:break-all;max-width:520px}
+.legend{display:flex;gap:8px;font-size:12px;margin-bottom:8px;flex-wrap:wrap}
+.msg{margin-top:8px;font-weight:600;color:var(--ink)}.empty{color:var(--mute);padding:48px;text-align:center}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #F5F5F5;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px;margin-right:6px}@keyframes r{to{transform:rotate(360deg)}}
+table.ev{width:100%;border-collapse:collapse}table.ev td,table.ev th{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);text-align:left}
+a{color:var(--ink);text-underline-offset:3px}
+
+/* 고정폭 글꼴의 넓은 띄어쓰기 때문에 한글 라벨이 듬성듬성해지지 않게 */
+h2,.badge,.tabs button,.k,.chip,.who,.tl th,table.ev th,header label,.chk b,.res a[href^="/files/"]{word-spacing:-.32em}
+</style>
+</head>
+<body>
+<header><span class="ey">Nuri · BA Agent</span><h1>누리전자 온라인마케팅 · BA 에이전트 콘솔</h1><span class="tag">POC</span><span class="sp"></span>
+<label><input type="checkbox" id="kill" style="width:auto;margin:0"> 긴급정지</label></header>
+<main>
+<section>
+  <div class="card"><h2>지라 요청 티켓</h2><ul class="tk" id="tickets"></ul></div>
+  <div class="card"><h2>새 요청 (마케터 화면)</h2>
+    <input id="nr" placeholder="요청자 (예: 온라인마케팅 김OO)">
+    <input id="nt" placeholder="제목 (예: 부산 에어컨 재고 소진 푸시)">
+    <textarea id="nb" placeholder="무엇을 하려는지, 누구에게, 어떤 채널로, 언제 보낼지 적어 주세요"></textarea>
+    <button id="add">지라에 등록</button></div>
+</section>
+<section>
+  <div class="tabs"><button class="on" data-tab="work">처리</button><button data-tab="quality">품질 증거 (골드셋)</button><button data-tab="rules">에이전트 규칙 (현업 편집)</button></div>
+  <div id="work"><div class="card empty">왼쪽에서 티켓을 고르세요.</div></div>
+  <div id="quality" hidden></div>
+  <div id="rules" hidden></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const KO={READY:"BA 1인 승인 대기",READY_2:"BA 2인 승인 대기 (대량)",NEEDS_INFO:"요청자에게 되묻기",NO_MATCH:"대상 0명 — 조건 재확인",ESCALATED:"BA 이관",BLOCKED:"실행 차단"};
+const WHO={code:"코드",jev:"Jev",llm:"LLM",human:"사람"};
+const CH={push:"앱 푸시",sms:"문자",email:"이메일"};
+let cur=null;
+async function api(p,b){const r=await fetch(p,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{});return r.json()}
+async function loadTickets(){
+  const d=await api("/api/tickets");$("#kill").checked=d.kill;const ul=$("#tickets");ul.replaceChildren();
+  for(const t of d.tickets){const li=el("li");if(cur&&cur.key===t.key)li.className="on";
+    const a=el("div","k",t.key+" · "+(t.reporter||"")+" · "+(t.status||"OPEN"));
+    if(t.agent_status){const b=el("span","badge s-"+t.agent_status,KO[t.agent_status]||t.agent_status);a.append(b)}
+    li.append(a,el("div","t",t.title));li.onclick=()=>select(t);ul.append(li)}
+}
+async function select(t){cur=t;loadTickets();const w=$("#work");w.replaceChildren();
+  const c=el("div","card");const h=el("div","head");h.append(el("span","big",t.key+" "+t.title));
+  c.append(h,el("div","k","요청자 "+(t.reporter||"-")+" · 등록 "+(t.created||"")),el("p",null,t.body));
+  const btn=el("button",null,"에이전트 처리");btn.onclick=()=>run(t.key,btn);c.append(btn);w.append(c);
+  if(t.run_id){render(await api("/api/run/"+encodeURIComponent(t.run_id)))}}
+async function run(key,btn){btn.disabled=true;btn.replaceChildren(el("span","spin"),document.createTextNode("Jev 판단 → SQL 작성 → 가드 → 실행 → 동료검토 중…"));
+  const d=await api("/api/run",{key});btn.disabled=false;btn.textContent="다시 처리";render(d);loadTickets()}
+function render(d){
+  const w=$("#work");[...w.querySelectorAll(".res")].forEach(x=>x.remove());const r=d.result,s=d.summary;
+  const box=el("div","res");const c=el("div","card");const h=el("div","head");
+  h.append(el("span","badge s-"+r.status,KO[r.status]||r.status));
+  let head="";if(r.count!=null)head=r.count.toLocaleString()+(r.req_type==="target_list"?"명":"행");
+  if(r.channel)head+=" · "+CH[r.channel]+(r.night?" (야간 동의자만)":"");h.append(el("span","big",head));c.append(h);
+  const chips=el("div","chips");for(const x of ["LLM "+s.llm_calls+"회","Jev "+s.jev_calls+"회","$"+s.cost_usd.toFixed(4),(s.total_ms/1000).toFixed(1)+"초","요청 유형: "+(r.req_type||"-")])chips.append(el("span","chip",x));c.append(chips);
+  if(r.reason)c.append(el("div","k","사유: "+r.reason));
+  if(r.questions&&r.questions.length){c.append(el("h2",null,"지라 댓글로 이렇게 되묻습니다"));const ol=el("ol","ask");r.questions.forEach(q=>ol.append(el("li",null,q)));c.append(ol)}
+  box.append(c);
+  if(r.conditions.length||r.checks.length){const cols=el("div","cols");
+    const a=el("div","card");a.append(el("h2",null,"적용 조건"));const u1=el("ul","plain");r.conditions.forEach(x=>u1.append(el("li",null,x)));a.append(u1);
+    if(r.assumptions.length){a.append(el("h2",null,"해석한 가정 — 다르면 알려 주세요"));const u2=el("ul","plain");r.assumptions.forEach(x=>u2.append(el("li",null,x)));a.append(u2)}
+    const b=el("div","card");b.append(el("h2",null,"동료 검토 자동화"));
+    r.checks.forEach(k=>{const row=el("div","chk");row.append(el("b",k.result==="PASS"?"pass":"fail",k.result),el("span",null,k.name+" — "+k.detail));b.append(row)});
+    if(d.excel){const p=el("p");const l=el("a",null,"엑셀 받기: "+d.excel);l.href="/files/"+encodeURIComponent(r.run_id)+"/"+encodeURIComponent(d.excel);p.append(l);b.append(p)}
+    cols.append(a,b);box.append(cols)}
+  const cols2=el("div","cols");const j=el("div","card");j.append(el("h2",null,"지라 댓글 초안"),el("pre",null,d.draft));
+  const ap=el("div","card");ap.append(el("h2",null,"BA 승인 → 지라 첨부"));
+  if(d.approved){ap.append(el("div","msg pass","승인 완료: "+d.approved.by.join(", ")+" · "+d.approved.at))}
+  else if(r.status==="READY"||r.status==="READY_2"){const n=r.approvals_required;const ins=[];
+    for(let i=0;i<n;i++){const x=el("input");x.placeholder="승인 BA 이름 "+(i+1);ins.push(x);ap.append(x)}
+    const b=el("button",null,n===2?"2인 승인하고 첨부":"승인하고 첨부");const m=el("div","msg");
+    b.onclick=async()=>{const res=await api("/api/approve",{run_id:r.run_id,by:ins.map(x=>x.value)});m.textContent=res.message;m.className="msg "+(res.ok?"pass":"fail");if(res.ok){render(res);loadTickets()}};
+    ap.append(b,m)} else ap.append(el("div","k","승인할 결과가 없습니다 (되묻기·이관 상태)."));
+  cols2.append(j,ap);box.append(cols2);
+  const tc=el("div","card");tc.append(el("h2",null,"실행 기록 — 단계마다 누가 판단했나"));
+  const lg=el("div","legend");for(const k in WHO)lg.append(el("span","who w-"+k,WHO[k]));tc.append(lg);
+  const tb=el("table","tl");const hr=el("tr");["단계","판단","이름","ms","내용"].forEach(x=>hr.append(el("th",null,x)));tb.append(hr);
+  for(const e of d.trace){const tr=el("tr");tr.append(el("td",null,e.stage));const wc=el("td");wc.append(el("span","who w-"+e.actor,WHO[e.actor]||e.actor));tr.append(wc,el("td",null,e.name),el("td",null,e.ms==null?"":String(e.ms)),el("td","out",JSON.stringify(e.output??"").slice(0,220)));tb.append(tr)}
+  tc.append(tb);box.append(tc);w.append(box)}
+async function quality(){const q=$("#quality");q.replaceChildren();const d=await api("/api/evals");const c=el("div","card");
+  c.append(el("h2",null,"골드셋 20건 (해피 25% · 아웃라이어 75%) — 한 번에 손잡이 하나만 바꿔 같은 시험으로 다시 잰다"));
+  const t=el("table","ev");const hr=el("tr");["실행","바꾼 것","통과","구간별","Critical","건당 비용","p95"].forEach(x=>hr.append(el("th",null,x)));t.append(hr);
+  for(const e of d.evals){const tr=el("tr");tr.append(el("td",null,e.tag),el("td",null,Object.keys(e.knobs||{}).join(", ")||"-"),el("td",null,e.passed+"/"+e.total),el("td",null,Object.entries(e.slices).map(([k,v])=>k+" "+v).join(" · ")),el("td",e.critical?"fail":"pass",String(e.critical)),el("td",null,"$"+e.avg_cost_usd),el("td",null,e.p95_sec+"초"));t.append(tr)}
+  c.append(t);q.append(c)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));for(const id of ["work","quality","rules"])$("#"+id).hidden=b.dataset.tab!==id;if(b.dataset.tab==="quality")quality();if(b.dataset.tab==="rules")rulesTab()});
+async function rulesTab(){const R=$("#rules");R.replaceChildren();const d=await api("/api/rules");
+  const lk=el("div","card");lk.append(el("h2",null,"잠긴 규정 — 법·정책이라 현업 화면에서는 바꾸지 않습니다 (BA 리더·법무 승인 + ADR)"));
+  d.locked.forEach(x=>{const row=el("div","chk");row.append(el("b","pass","잠금"),el("span",null,x.rule+" — "+x.why));lk.append(row)});R.append(lk);
+  const ed=el("div","card");ed.append(el("h2",null,"업무 용어 정의 — 직접 고치세요. 고친 규칙은 골드셋 20건을 통과해야만 적용됩니다"));
+  const ta=el("textarea");ta.value=d.terms;ta.style.minHeight="300px";ta.style.fontFamily="ui-monospace,Menlo,monospace";ta.style.fontSize="12px";
+  const who=el("input");who.placeholder="수정한 사람 (예: BA 김OO)";const go=el("button",null,"골드셋으로 검증");const st=el("div","msg");const res=el("div");
+  go.onclick=async()=>{go.disabled=true;res.replaceChildren();st.className="msg";st.replaceChildren(el("span","spin"),document.createTextNode(" 골드셋 20건 실행 중 — Jev 판단 → SQL 작성 → 가드 → 실행 → 채점 (약 1~2분)"));
+    const j=await api("/api/rules/check",{terms:ta.value,by:who.value});if(j.error){st.textContent=j.error;go.disabled=false;return}
+    const poll=async()=>{const s=await api("/api/rules/job/"+encodeURIComponent(j.job));if(s.status!=="done"){setTimeout(poll,3000);return}
+      go.disabled=false;if(s.error){st.textContent="검증 실패: "+s.error;st.className="msg fail";return}
+      st.textContent=(s.ok?"통과 — 적용할 수 있습니다":"적용 불가 — 깨진 사례가 있거나 Critical이 있습니다")+" ("+s.sec+"초)";st.className="msg "+(s.ok?"pass":"fail");
+      const tb=el("table","ev");[["기준선 통과",s.base_passed+"/"+s.total],["변경 후 통과",s.passed+"/"+s.total],["Critical",String(s.critical)],["깨진 사례",(s.broken||[]).join(", ")||"없음"],["새로 통과",(s.fixed||[]).join(", ")||"없음"]].forEach(([k,v])=>{const tr=el("tr");tr.append(el("th",null,k),el("td",null,v));tb.append(tr)});res.append(tb);
+      if(s.ok){const ap=el("button",null,"적용");const m=el("div","msg");ap.onclick=async()=>{const a=await api("/api/rules/apply",{job:j.job,by:who.value});m.textContent=a.message;m.className="msg "+(a.ok?"pass":"fail");if(a.ok)rulesTab()};res.append(ap,m)}};
+    poll()};
+  ed.append(ta,who,go,st,res);R.append(ed);
+  const hi=el("div","card");hi.append(el("h2",null,"변경 이력 — 언제든 되돌릴 수 있습니다 (git)"));const ul=el("ul","plain");d.history.forEach(h=>ul.append(el("li",null,h)));hi.append(ul);R.append(hi)}
+$("#add").onclick=async()=>{const d=await api("/api/ticket",{reporter:$("#nr").value,title:$("#nt").value,body:$("#nb").value});if(d.error){alert(d.error);return}$("#nt").value="";$("#nb").value="";await loadTickets();const t=(await api("/api/tickets")).tickets.find(x=>x.key===d.key);if(t)select(t)};
+$("#kill").onchange=async e=>{await api("/api/kill",{on:e.target.checked});loadTickets()};
+loadTickets();
+</script>
+</body>
+</html>
