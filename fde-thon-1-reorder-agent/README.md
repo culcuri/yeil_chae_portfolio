@@ -27,3 +27,7 @@ FDE톤 #1 결선(2026-12-05) 프로젝트 정리. 가상 패션 회사 STRATA의
 - 이 폴더의 문서는 채예일이 정리했습니다. 담당은 결선 발표(문제 정의, KPI 구조, 발표 자료)입니다.
 - 팀 저장소 전체(34개 파일)를 [team-repo](team-repo)에 그대로 두었습니다. 원본은 https://github.com/yunsulee2/fde-hackathon 이고, 팀원 동의를 받아 옮겼습니다. 에이전트 판단 코드는 `team-repo/participant-kit/starter/feze.mjs`, 기준값은 `team-repo/docs/runbook.json`입니다. 코드 작성자는 팀원이고 라이선스 파일은 없습니다.
 - STRATA는 행사용 가상 회사이고, 수치는 시뮬레이션 값입니다.
+
+## 결선 발표 자료
+
+[발표 덱 PDF](final-presentation/FEZE_발표자료.pdf) · [장별 대본](final-presentation/발표대본) · [HTML 원본과 빌드 코드](final-presentation/source) · [최종 제출문](final-presentation/제출문.md)

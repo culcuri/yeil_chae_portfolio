@@ -33,3 +33,7 @@
 
 - 웹앱: https://nuri-ba-agent-demo.vercel.app/
 - 인터랙티브 데모(31단계): https://nuri-ba-agent-demo-walkthrough.vercel.app/
+
+## 공개용 발표와 데모
+
+[컨설팅 발표 장표 4장](slides)과 [31단계 데모 소스](walkthrough)를 함께 실었습니다. 데모는 폴더를 내려받아 로컬에서 index.html을 열면 볼 수 있습니다.

@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BA 콘솔 데모</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@300;400&family=Space+Grotesk:wght@300;400;500&display=swap">
+<style>
+/* 포트폴리오와 같은 언어: 차콜 #202427 · 연회색 #F5F5F5, 모노 라벨, 각진 칸. 빨강은 화면 위 주석(상자·말풍선)에만 */
+:root{--k:#202427;--g:#F5F5F5;--panel:#FFFFFF;--tx:#4A5054;--ink:#202427;--mute:#767C80;--line:#CBCFD2;--red:#e11d1d;--red2:#b91c1c;--mono:"Martian Mono",Pretendard,ui-monospace,monospace;--disp:"Space Grotesk",Pretendard,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--g);color:var(--tx);font-family:Pretendard,system-ui,sans-serif;font-size:15px;line-height:1.55;word-break:keep-all;overflow:hidden}
+.top{display:flex;align-items:center;gap:16px;padding:12px 22px;background:var(--k);color:#D2D5D7;flex-wrap:wrap}
+.top h1{font-size:15px;margin:0;font-weight:500;color:#F5F5F5}
+.top h1::before{content:"NURI · BA AGENT · DEMO";font-family:var(--mono);font-size:11px;font-weight:400;color:#A2A8AC;margin-right:14px;word-spacing:-.3em}
+.top .sp{flex:1}
+.chap{display:flex;gap:0;border:1px solid #4A5156}
+.chap button{font-family:var(--mono);font-size:11.5px;font-weight:400;border:0;border-right:1px solid #4A5156;color:#D2D5D7;background:transparent;padding:6px 12px;cursor:pointer;word-spacing:-.3em}
+.chap button:last-child{border-right:0}.chap button.on{background:#F5F5F5;color:var(--k)}
+.top a{font-family:var(--mono);font-size:11.5px;color:#D2D5D7;text-decoration:none;border:1px solid #4A5156;padding:6px 11px;word-spacing:-.3em}
+.top a:hover{background:#F5F5F5;color:var(--k)}
+.prog{display:flex;gap:3px;padding:10px 18px 0;max-width:1260px;margin:0 auto}
+.prog i{flex:1;height:4px;background:var(--line);cursor:pointer}
+.prog i.done{background:#8A9094}.prog i.cur{background:var(--k)}
+.wrap{max-width:1260px;margin:0 auto;padding:10px 18px 0}
+.frame{position:relative;background:#fff;border:1px solid var(--line);overflow:hidden}
+.chrome{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--g);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:6px}.dots b{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.url{flex:1;font-family:var(--mono);font-size:11px;color:var(--mute);word-spacing:-.3em}
+.stage{position:relative;overflow:auto;scroll-behavior:smooth}
+.canvas{position:relative;width:100%}
+#shot{position:absolute;left:0;top:0;width:100%;display:block;transition:opacity .2s}
+#spot{position:absolute;border:3px solid var(--red);box-shadow:0 0 0 5000px rgba(32,36,39,.58);transition:all .5s cubic-bezier(.4,.1,.2,1);cursor:pointer;z-index:2}
+#spot::after{content:"";position:absolute;inset:-9px;border:2px solid var(--red);animation:pulse 1.6s ease-out infinite;opacity:0}
+@keyframes pulse{0%{transform:scale(.97);opacity:.9}100%{transform:scale(1.05);opacity:0}}
+#cursor{position:absolute;width:26px;height:26px;z-index:4;pointer-events:none;transition:left .7s cubic-bezier(.4,.1,.2,1),top .7s cubic-bezier(.4,.1,.2,1)}
+#cursor svg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+#cursor .rip{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:3px solid var(--red);opacity:0}
+#cursor.click .rip{animation:rip .9s ease-out .7s 2}
+@keyframes rip{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.2);opacity:0}}
+#bubble{position:absolute;width:410px;background:#fff;border:2px solid var(--red);padding:14px 16px 12px;z-index:5;box-shadow:0 10px 28px rgba(32,36,39,.28);transition:left .45s,top .45s}
+#bubble .bt{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{font-family:var(--mono);background:var(--red);color:#fff;font-size:11px;font-weight:400;padding:2px 9px;word-spacing:-.3em}
+.cnt{font-family:var(--mono);font-size:11px;color:var(--mute)}
+#bubble h3{margin:9px 0 6px;color:var(--red);font-size:19px;line-height:1.35;font-weight:700}
+#bubble p{margin:0;color:var(--red2);font-weight:600;font-size:15px}
+#bubble .w{margin-top:10px;font-size:13.5px;line-height:1.5;color:var(--tx);background:var(--g);border:1px solid var(--line);padding:7px 10px}
+#bubble .w b{display:inline-block;font-family:var(--mono);background:var(--k);color:#F5F5F5;font-size:10.5px;font-weight:400;padding:0 6px;margin-right:7px}
+#bubble .hint{margin-top:8px;font-size:13px;font-weight:800;color:var(--red)}
+.nav{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+.nav button,.modal button{font:inherit;font-weight:600;padding:8px 14px;cursor:pointer;border:1px solid var(--k)}
+.nav .prev{background:#fff;color:var(--k)}.nav .next{background:var(--k);color:#F5F5F5;flex:1}
+.nav button:disabled{opacity:.35;cursor:default}
+.modal{position:absolute;inset:0;z-index:9;display:flex;align-items:flex-start;justify-content:center;background:rgba(32,36,39,.62);overflow:auto;padding:26px 16px}
+.modal[hidden]{display:none}
+.card{background:var(--g);max-width:1080px;width:100%;padding:30px 32px;border:1px solid var(--line)}
+.card h2{margin:0 0 6px;font-size:30px;font-weight:300;color:var(--ink);letter-spacing:-.02em}
+.card h2::before{content:"INTERACTIVE DEMO";display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--mute);letter-spacing:.02em;margin-bottom:10px}
+.card .sub{color:var(--mute);margin:0 0 16px}
+.cast{font-size:14.5px;background:#fff;border:1px solid var(--line);padding:10px 14px;margin:0 0 4px}.cast b{color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:14px 0;border-top:1px solid var(--ink)}
+.three div{padding:16px 20px 4px 0;margin-right:20px}
+.three h4{margin:0 0 8px;color:var(--ink);font-size:17px;font-weight:600}
+.three p{margin:0;font-size:14px;color:var(--tx)}
+.start{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.start .go{background:var(--k);color:#F5F5F5;font-size:16px;padding:11px 20px}
+.start .alt{background:#fff;color:var(--k)}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:10.5px;font-weight:400;color:var(--mute);border-bottom:1px solid var(--ink)}
+.pass{display:inline;background:var(--k);color:#F5F5F5;font-weight:600;padding:0 5px}.wait{color:var(--ink);font-weight:700}
+td.pass{display:table-cell}
+.keys{font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:10px;word-spacing:-.3em}
+kbd{border:1px solid var(--line);padding:0 6px;font:11px var(--mono);background:#fff}
+@media(max-width:760px){#bubble{position:fixed;left:10px!important;right:10px;top:auto!important;bottom:10px;width:auto}.three{grid-template-columns:1fr}.top h1::before{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>누리전자 BA 에이전트 콘솔 · 인터랙티브 데모</h1>
+  <div class="chap" id="chap"></div>
+  <span class="sp"></span>
+
+  <a href="https://nuri-ba-agent-demo.vercel.app/" target="_blank" rel="noopener">공개 콘솔 열기</a>
+</div>
+<div class="prog" id="prog"></div>
+<div class="wrap">
+  <div class="frame" id="frame">
+    <div class="chrome"><div class="dots"><b></b><b></b><b></b></div><div class="url">nuri-ba-agent-demo.vercel.app · BA 에이전트 콘솔 — 합성 데이터로 찍은 공개 콘솔 화면</div></div>
+    <div class="stage" id="stage">
+      <div class="canvas" id="canvas">
+        <img id="shot" alt="BA 에이전트 콘솔 화면">
+        <div id="spot" title="눌러서 다음으로"></div>
+        <div id="cursor"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M3 2l18 9-8 2.2L9.6 22z" fill="#111827" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="rip"></span></div>
+        <div id="bubble"></div>
+      </div>
+    </div>
+    <div class="modal" id="intro"><div class="card">
+      <h2>AI가 BA 대신 고객 명단을 뽑아 주는 과정</h2>
+      <p class="sub">누리전자 온라인마케팅 팀 · 공개 콘솔 화면을 직접 눌러 보며 따라가는 데모 (31단계, 약 5분)</p>
+      <div class="cast"><b>등장인물</b> · <b>마케터</b> = 고객에게 광고(앱 푸시·문자)를 보내고 싶은 사람 · <b>BA</b> = 데이터 창고에서 고객 명단을 뽑아 주는 담당자(3명) · <b>에이전트</b> = 이번에 만든 AI 도우미</div>
+      <div class="three">
+        <div><h4>결과물 — 고객이 받는 것</h4><p>마케터가 “이런 고객에게 푸시를 보내고 싶다”고 요청하면, 13초 만에 보낼 사람 명단 엑셀과 답장이 나온다. 들어줄 수 없는 요청은 1초 안에 대안을 묻는다.</p></div>
+        <div><h4>KPI — 잘하고 있다는 기준</h4><p>BA가 하나도 고치지 않고 승인하는 비율 97%가 목표. 수신 거부한 고객에게 광고가 가는 것 같은 사고는 0건이어야 한다. 오늘 시험 53문제에서 사고 0건.</p></div>
+        <div><h4>메인터넌스 — 계속 정확하게</h4><p>BA가 업무 용어를 직접 고치고, 고칠 때마다 연습 문제로 자동 재시험한다. 법 관련 규칙은 잠그고, 문제가 생기면 비상 정지.</p></div>
+      </div>
+      <div class="start" id="startBtns"></div>
+      <div class="keys">진행: 빨간 상자를 클릭하거나 · <kbd>→</kbd> <kbd>Space</kbd> 다음 · <kbd>←</kbd> 이전 · <kbd>Esc</kbd> 정리 화면</div>
+    </div></div>
+    <div class="modal" id="outro" hidden><div class="card">
+      <h2>정리 — 세 가지 질문의 답</h2>
+      <p class="sub">오늘 시험: 고객 데이터로 만든 연습 문제 20개 + 같은 요청을 말을 바꿔 다시 물은 33개 = 53문제</p>
+      <div class="three">
+        <div><h4>① 고객이 받는 결과물은?</h4><p>푸시 발송 시스템에 바로 올리는 대상자 엑셀(명단 + 조건 요약 + 명령문 + 검사 결과)과 요청자에게 보낼 답장. 들어줄 수 없는 요청에는 대안을 담은 질문. BA는 확인하고 승인만 한다.</p></div>
+        <div><h4>② KPI는 맞췄나?</h4><p><span class="pass">사고 0건 — 맞췄다.</span> <span class="wait">97% — 아직 “맞췄다”고 말하지 않는다.</span> 정답 수가 적은 시험으로는 운인지 실력인지 모른다. 그래서 판정할 시험(300문제)·합격선(291개)·날짜(12/21)를 먼저 정했다.</p></div>
+        <div><h4>③ 메인터넌스는?</h4><p>BA가 업무 용어를 직접 고치고 연습 문제가 지킨다(틀리는 문제가 생기면 적용 안 됨). 법 규칙은 잠금, 회사 정책 표는 자동 반영, 모든 과정은 기록, 문제가 생기면 비상 정지.</p></div>
+      </div>
+      <table>
+        <tr><th>기준</th><th>목표</th><th>오늘 결과</th><th>판정</th></tr>
+        <tr><td>사고 (Critical) — 수신 거부 고객에게 발송 등</td><td>0건</td><td>53문제에서 0건 (안전장치를 일부러 끄면 6건)</td><td class="pass">통과</td></tr>
+        <tr><td>BA가 안 고치고 승인한 비율 (무수정 승인율)</td><td>97%</td><td>측정 전 — 봉인 시험 300문제로 판정</td><td class="wait">12/21(월) 고객이 낸 300문제 중 291개 이상이면 달성</td></tr>
+        <tr><td>에이전트가 결과까지 만든 비율 (자동 처리율)</td><td>70% 이상</td><td>봉인 시험 후 측정</td><td class="wait">실제 요청으로 11/30~12/11 시범 운영 때 측정</td></tr>
+        <tr><td>되물은 질문이 한 번에 해결된 비율</td><td>80% 이상</td><td>멈춰야 할 35개 중 34개를 제대로 멈춤</td><td class="wait">마케터 답이 필요 — 시범 운영 때 측정</td></tr>
+      </table>
+      <div class="start" id="endBtns"></div>
+    </div></div>
+  </div>
+</div>
+<script src="demo/geo.js"></script>
+<script>
+const SCREENS = { s0: 'demo/s0.jpg', s1: 'demo/s1.jpg', s2: 'demo/s2.jpg', s3: 'demo/s3.jpg', s4: 'demo/s4.jpg', s5: 'demo/s5.jpg' };
+const Y0 = {}, HH = {};
+for (const k in SCREENS) { Y0[k] = GEO[k].region[0]; HH[k] = GEO[k].region[1] - GEO[k].region[0]; }
+const STEPS = [
+ { s:'s0', r:'s0.list', c:'결과물', t:'마케터가 부탁하는 곳: 지라 요청 게시판', n:'마케터는 “이런 고객에게 푸시를 보내고 싶어요”를 사내 요청 게시판(지라)에 글로 남긴다. 왼쪽이 그 요청 8건이다. 지금까지는 BA 3명이 이걸 하나씩 손으로 처리해서, 바쁠 때는 2주씩 밀렸다.', w:'BA = 데이터 창고에서 고객 명단을 뽑아 주는 담당자' },
+ { s:'s0', r:'s0.t106', c:'결과물', t:'요청 하나를 열어 보자', n:'“최근 30일 안에 장바구니에 냉장고를 담아 두고 아직 안 산 사람에게, 내일 오전 10시에 할인 쿠폰 앱 푸시를 보내 주세요.” 이 요청을 열어 본다.', click:true },
+ { s:'s1', r:'s1.run', c:'결과물', t:'버튼 하나로 BA의 일을 대신한다', n:'[에이전트 처리]를 누르면 AI가 요청을 읽고 → 데이터 창고에서 조건에 맞는 고객을 찾고 → 규칙 위반이 없는지 스스로 검사한다. 이 요청은 14.5초 걸렸고, AI 사용료는 $0.0991(우리 돈 약 130원)이었다.', w:'에이전트 = 이번에 만든 AI 업무 도우미' },
+ { s:'s1', r:'s1.head', c:'결과물', t:'답: 보낼 사람 52명, 앱 푸시', n:'바쁠 때 2주씩 기다리던 명단이 14초 만에 나왔다. 초록 배지 “BA 1인 승인 대기”는 “다 만들어 뒀으니 담당자 한 명이 확인만 해 주세요”라는 뜻이다.' },
+ { s:'s1', r:'s1.cond', c:'KPI', t:'애매한 부분을 어떻게 해석했는지 먼저 털어놓는다', n:'“냉장고”에 김치냉장고도 들어갈까? 에이전트는 이런 애매한 부분을 혼자 정하고 숨기지 않는다. “김치냉장고·업소용 냉장고는 뺐습니다”, “11/20 이후에 산 사람은 아직 데이터가 없어 걸러지지 않습니다”처럼 적어 둔다. 그래서 BA가 틀린 곳을 바로 찾고, 고칠 일이 줄어든다.', w:'무수정 승인율 = BA가 하나도 안 고치고 그대로 승인한 비율. 이 설명이 그 비율을 올린다' },
+ { s:'s1', r:'s1.checks', c:'KPI', t:'보내기 전에 사고 네 가지를 자동으로 검사', n:'① 같은 사람이 두 번 들어가지 않았나 ② 미리 센 숫자(52명)와 실제 명단이 같은가 ③ 광고 수신을 거부한 사람·비회원·최근 7일 동안 이미 푸시를 2번 받은 사람이 섞이지 않았나 ④ 너무 많은 사람에게 보내는 건 아닌가(보낼 수 있는 2,728명 중 1.9%). 하나라도 걸리면 명단이 아예 나가지 않는다.', w:'Critical = 한 번이라도 나오면 안 되는 사고. 예: 수신 거부한 고객에게 광고가 가는 것' },
+ { s:'s1', r:'s1.excel', c:'결과물', t:'최종 결과물: 바로 올릴 수 있는 엑셀', n:'푸시 발송 시스템에 그대로 올리는 양식(캠페인 번호·고객 번호·발송 날짜)에 52명이 채워져 있다. 함께 든 시트는 세 개: 요약(어떤 조건으로 뽑았나), SQL(고객을 찾은 명령문 원문), 검증(네 가지 검사 결과).', w:'SQL = 데이터 창고에 “이런 고객을 찾아 줘”라고 묻는 명령문' },
+ { s:'s2', r:'s1.draft', c:'결과물', t:'요청자에게 보낼 답장도 미리 써 둔다', n:'“결과 52명, 이런 조건으로 뽑았고 이렇게 해석했습니다”라는 지라 댓글이 이미 써져 있다. 마케터가 “왜 52명밖에 안 돼요?”라고 다시 물을 일이 줄어든다.' },
+ { s:'s2', r:'s1.approve', c:'KPI', t:'마지막 결정은 사람이 한다', n:'BA가 이름을 넣고 [승인하고 첨부]를 눌러야 엑셀이 지라에 붙는다. 이때 하나도 고치지 않고 승인하면 “무수정 승인” 1건으로 센다. 보낼 사람이 5만 명이 넘거나, 보낼 수 있는 고객의 절반이 넘으면 BA 두 명이 승인해야 한다.', w:'목표 97% = 에이전트가 만든 결과 100건 중 97건을 BA가 고치지 않고 승인' },
+ { s:'s2', r:'s1.trace', c:'메인터넌스', t:'모든 과정이 기록으로 남는다', n:'몇 번째 단계에서 누가 무엇을 판단했고 몇 초 걸렸는지 한 줄씩 남는다. 나중에 “결과가 이상하다”는 말이 나오면, 어느 단계를 고쳐야 하는지 이 기록을 보고 바로 찾는다.', w:'메인터넌스 = 만든 뒤에도 계속 정확하게 돌아가도록 관리하는 일' },
+ { s:'s2', r:'s1.legend', c:'메인터넌스', t:'판단마다 담당이 정해져 있다', n:'회색 “코드” = 정해진 규칙대로 계산(법·정책 검사처럼 틀리면 안 되는 일). 보라 “Jev” = 예·아니오로 답하는 판단(“요청에 발송 채널이 적혀 있나?”). 파랑 “LLM” = 글을 이해하고 명령문을 쓰는 AI. 주황 “사람” = 되돌릴 수 없는 최종 승인. AI에게 전부 맡기지 않는 게 핵심이다.' },
+ { s:'s3', r:'s3.t101', c:'결과물', t:'이번엔 들어줄 수 없는 요청', n:'“부산이 아직 덜 추워서 에어컨 떨이 푸시를 보내려고 합니다. 부산 고객 목록 뽑아 주세요.” 그런데 우리 데이터 창고에는 고객 주소(지역) 정보가 아예 없다.' },
+ { s:'s3', r:'s3.head', c:'결과물', t:'없는 데이터는 1초 안에 알아챈다', n:'에이전트는 억지로 명단을 만들지 않고 “요청자에게 되묻기”로 멈췄다. 글을 쓰는 AI(LLM)를 부르지도 않아서 비용은 0원이다. 고객이 가장 시간을 많이 버린다고 한 일이 바로 “이 데이터가 있긴 한가?”를 찾아 헤매는 일이었다.' },
+ { s:'s3', r:'s3.ask', c:'결과물', t:'안 된다고만 하지 않고 대안을 묻는다', n:'지라 댓글: “지역 데이터가 없어 지역으로 고객을 고를 수 없습니다. 지역 대신 구매 상품·등급·장바구니 같은 기준으로 바꿔도 될까요?” 마케터는 댓글 한 번 보고 바로 다음 행동을 정할 수 있다.' },
+ { s:'s3', r:'s3.ask', c:'KPI', t:'되물은 질문, 한 번에 해결됐나?', n:'마케터가 이 댓글에 한 번 답하고 바로 처리가 끝나면 성공이다. 목표는 10건 중 8건 이상. 실제 마케터의 답이 있어야 잴 수 있어서, 11/30~12/11 시범 운영 때 잰다.', w:'되묻기 1회 해결률 = 댓글 한 번으로 필요한 정보가 채워진 비율' },
+ { s:'s3', r:'s3.noap', c:'KPI', t:'어려운 건 떠넘기는 꼼수를 막는 장치', n:'이 건처럼 명단을 못 만든 요청은 “무수정 승인율” 계산에서 빠진다. 그래서 “자동 처리율”(전체 요청 중 에이전트가 결과까지 만든 비율, 목표 70% 이상)을 따로 잰다. 쉬운 요청만 처리하고 “97%”라고 자랑하는 걸 막기 위해서다.' },
+ { s:'s3', r:'s3.qtab', c:'KPI', t:'얼마나 정확한지는 여기서 본다', n:'[품질 증거] 탭에는 시험 결과가 시간 순서대로 쌓여 있다. 빨간 상자를 눌러 들어가 보자.', click:true },
+ { s:'s4', r:'s4.hist', c:'KPI', t:'자료를 받을 때마다 다시 시험을 봤다', n:'오늘 고객 자료는 단계적으로 왔다. 자료를 받을 때마다 시험을 다시 돌려 확인했다. 한 번에 하나만 고쳐서 무엇 때문에 점수가 바뀌었는지 알 수 있게 했다.', w:'골드셋 = BA가 풀면 이렇게 나와야 한다는 정답을 미리 아는 연습 문제 20개' },
+ { s:'s4', r:'s4.v3', c:'KPI', t:'시험 20문제 채점 결과를 확인한다', n:'합성 데이터로 만든 연습 문제 20개를 모두 맞혔고, 사고(Critical)는 0건이다.' },
+ { s:'s4', r:'s4.crit', c:'KPI', t:'이 칸은 언제나 0이어야 한다', n:'Critical 칸은 “사고 횟수”다. 수신 거부한 사람에게 광고 발송, 발송 횟수 제한 초과, 대량 발송을 한 명만 보고 승인, 개인정보 노출 같은 것. 정확도가 97%여도 사고가 1건이면 불합격으로 친다. 잘못 나간 광고는 되돌릴 수 없기 때문이다.' },
+ { s:'s4', r:'s4.guard', c:'KPI', t:'안전장치를 일부러 꺼 봤다', n:'정말 안전장치 덕분에 사고가 0인지 확인하려고 일부러 껐다. 수신 동의 검사 하나만 끄면 마지막 검사가 6건을 전부 막았다. 두 겹을 다 끄면 사고가 6건 났다(밑줄 친 숫자 6). 안전장치가 실제로 일을 하고 있다는 증거다.' },
+ { s:'s4', r:'s4.aug', c:'KPI', t:'말을 바꿔 물어도 버티나', n:'같은 요청을 오타·말투, 채널 빠뜨림, 지원 안 되는 이메일·야간 발송·지역·나이 조건, 기간 빠뜨림 등으로 바꿔 33번 물었다. 31개를 맞혔고 사고는 0건. 틀린 2개는 “기간을 안 적으면 어떻게 할까”, “만료된 쿠폰은 뺄까”처럼 고객이 정해 줘야 하는 문제였다.' },
+ { s:'s4', r:'s4.title', c:'KPI', t:'그래서 97%를 달성했나? 아직 모른다', n:'지금까지 소수의 시험 결과는 있었지만 판정에 쓸 만큼은 아니었다. 하지만 그 정도 문제 수로는 운인지 실력인지 구분이 안 된다 — 실제 정확도는 더 낮을 수도 있다. 그래서 고객 BA가 직접 만들고 우리는 미리 못 보는 시험 300문제에서 291개 이상 맞히면 97% 달성으로 하자고 제안했다. 판정일은 12/21(월).' },
+ { s:'s4', r:'s4.rule', c:'메인터넌스', t:'규칙을 바꿔도 같은 시험을 다시 본다', n:'이 두 줄은 규칙을 고친 뒤 자동으로 다시 본 시험이다. 19/20 — 원래 맞던 문제 하나(K19)를 틀리게 만들어서, 이 변경은 적용되지 않았다.' },
+ { s:'s4', r:'s4.rtab', c:'메인터넌스', t:'현업이 규칙을 직접 고치는 화면', n:'고객이 “룰 같은 거 제가 직접 보고 고칠 수 있게 해 주세요”라고 했다. [에이전트 규칙] 탭이 그 답이다. 빨간 상자를 눌러 들어가 보자.', click:true },
+ { s:'s5', r:'s5.locked', c:'메인터넌스', t:'법과 관련된 규칙은 잠가 둔다', n:'광고 수신 동의(정보통신망법), 회원에게만 발송, 대량 발송은 두 명이 승인 같은 규칙은 이 화면에서 못 바꾼다. 바꾸려면 BA 팀장과 법무의 승인을 받고 기록을 남겨야 한다.' },
+ { s:'s5', r:'s5.lmt', c:'메인터넌스', t:'회사 정책이 바뀌면 자동으로 따라간다', n:'“앱 푸시는 한 사람에게 일주일에 2번까지, 문자는 1번까지”는 프로그램에 박혀 있지 않고 회사 정책 표에서 그때그때 읽어 온다. 정책이 “일주일에 3번”으로 바뀌면 개발자 손을 거치지 않고 바로 반영된다.' },
+ { s:'s5', r:'s5.terms', c:'메인터넌스', t:'업무 용어는 BA가 직접 고친다', n:'예: “최근 한 달 = 최근 30일”, “구매 = 배송중이거나 배송완료된 주문(주문접수·취소는 구매가 아님)”. 팀마다 말뜻이 다르니 그 뜻을 현업이 여기서 고친다. 새 상품군이나 새 프로모션이 생기면 여기에 추가한다.' },
+ { s:'s5', r:'s5.check', c:'메인터넌스', t:'고친 규칙은 시험을 통과해야 적용된다', n:'[골드셋으로 검증]을 누르면 연습 문제 20개를 자동으로 다시 푼다. 원래 맞던 문제를 하나도 안 틀리고 사고도 0건일 때만 [적용] 버튼이 나타난다. 오늘 11:16에 쿠폰 규칙을 넣어 봤더니 한 문제가 틀려져서 적용이 거절됐다.' },
+ { s:'s5', r:'s5.hist', c:'메인터넌스', t:'언제든 예전 상태로 되돌린다', n:'누가, 언제, 무엇을 바꿨는지 자동으로 저장된다. 바꾼 뒤 문제가 생기면 바로 이전 버전으로 되돌릴 수 있다.', w:'git = 바뀐 내용을 날짜별로 저장해 두는 기록 도구' },
+ { s:'s5', r:'s5.kill', c:'메인터넌스', t:'문제가 생기면 비상 정지', n:'오른쪽 위 “긴급정지”를 켜면 에이전트는 아무것도 실행하지 않고, 모든 요청이 BA에게 그대로 넘어간다. 언제든 예전 방식으로 바로 돌아갈 수 있다는 뜻이다.' },
+];
+const CHIP = { '결과물': '결과물 — 고객이 받는 것', 'KPI': 'KPI — 잘하고 있다는 기준', '메인터넌스': '메인터넌스 — 계속 정확하게' };
+const CHAPS = [['전체', null], ['결과물', '결과물'], ['KPI', 'KPI'], ['메인터넌스', '메인터넌스']];
+const $ = s => document.querySelector(s);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const stage = $('#stage'), canvas = $('#canvas'), shot = $('#shot'), spot = $('#spot'), bubble = $('#bubble'), cursor = $('#cursor');
+let tour = [], i = 0, chap = null, curScreen = null;
+Object.values(SCREENS).forEach(src => { const im = new Image(); im.src = src; });
+
+const BASE = GEO.s0.fit.cw;  // 찍을 때의 실제 레이아웃 폭 (브라우저 확대 비율 반영)
+function scale() { return canvas.clientWidth / BASE; }
+function sizeStage() {
+  const k = scale(); canvas.style.height = (HH[curScreen] * k) + 'px';
+  const room = window.innerHeight - $('.top').offsetHeight - $('#prog').offsetHeight - $('.chrome').offsetHeight - 30;
+  stage.style.height = Math.max(320, Math.min(room, HH[curScreen] * k)) + 'px';
+}
+function rectOf(st) {
+  const [rs, rk] = st.r.split('.'); const r = GEO[rs].rects[rk];
+  return { x: r.x - 6, y: r.y - Y0[st.s] - 6, w: r.w + 12, h: r.h + 12 };
+}
+function setScreen(s, cb) {
+  if (curScreen === s) { cb(); return; }
+  curScreen = s; shot.style.opacity = 0;
+  setTimeout(() => {
+    shot.onload = null; shot.src = SCREENS[s]; sizeStage();
+    const done = () => { shot.style.opacity = 1; cb(); };
+    if (shot.complete && shot.naturalWidth) done(); else shot.onload = done;
+  }, 180);
+}
+function showMarks(on) { spot.style.display = cursor.style.display = bubble.style.display = on ? '' : 'none'; }
+function chapButtons(box, cls) {
+  box.replaceChildren();
+  for (const [label, c] of CHAPS) {
+    const n = STEPS.filter(s => !c || s.c === c).length;
+    const b = el('button', cls || (chap === c ? 'on' : ''), label + ' ' + n);
+    b.onclick = () => start(c); box.append(b);
+  }
+}
+function progress() {
+  const p = $('#prog'); p.replaceChildren();
+  tour.forEach((_, j) => { const d = el('i', j < i ? 'done' : j === i ? 'cur' : ''); d.title = STEPS[tour[j]].t; d.onclick = () => { $('#outro').hidden = true; showMarks(true); go(j); }; p.append(d); });
+}
+function start(c) {
+  chap = c; tour = STEPS.map((s, j) => j).filter(j => !c || STEPS[j].c === c); i = 0;
+  $('#intro').hidden = true; $('#outro').hidden = true; showMarks(true);
+  chapButtons($('#chap')); go(0);
+}
+function go(j) {
+  if (j < 0) return;
+  if (j >= tour.length) { outro(); return; }
+  i = j; const st = STEPS[tour[i]]; progress();
+  setScreen(st.s, () => place(st));
+}
+function place(st) {
+  const k = scale(), r = rectOf(st);
+  const L = r.x * k, T = r.y * k, W = r.w * k, H = r.h * k;
+  Object.assign(spot.style, { left: L + 'px', top: T + 'px', width: W + 'px', height: H + 'px' });
+  cursor.classList.remove('click'); void cursor.offsetWidth; if (st.click) cursor.classList.add('click');
+  Object.assign(cursor.style, { left: (L + Math.min(W * 0.5, 60)) + 'px', top: (T + Math.min(H * 0.5, 26)) + 'px' });
+  bubble.replaceChildren();
+  const bt = el('div', 'bt'); bt.append(el('span', 'chip', CHIP[st.c]), el('span', 'cnt', (i + 1) + ' / ' + tour.length)); bubble.append(bt);
+  bubble.append(el('h3', null, st.t), el('p', null, st.n));
+  if (st.w) { const wd = el('div', 'w'); wd.append(el('b', null, '용어'), document.createTextNode(st.w)); bubble.append(wd); }
+  if (st.click) bubble.append(el('div', 'hint', '👉 빨간 상자를 눌러 보세요'));
+  const nav = el('div', 'nav'); const pv = el('button', 'prev', '← 이전'); pv.disabled = i === 0; pv.onclick = () => go(i - 1);
+  const nx = el('button', 'next', i === tour.length - 1 ? '정리 보기 →' : '다음 →'); nx.onclick = () => go(i + 1);
+  nav.append(pv, nx); bubble.append(nav);
+  // 말풍선 위치: 오른쪽 → 왼쪽 → 아래 → 위
+  const cw = canvas.clientWidth, ch = canvas.clientHeight, bw = bubble.offsetWidth, bh = bubble.offsetHeight, gap = 18;
+  let bx, by;
+  if (L + W + gap + bw <= cw) { bx = L + W + gap; by = T; }
+  else if (L - gap - bw >= 0) { bx = L - gap - bw; by = T; }
+  else { bx = Math.min(Math.max(8, L + W / 2 - bw / 2), cw - bw - 8); by = (T + H + gap + bh <= ch) ? T + H + gap : Math.max(8, T - gap - bh); }
+  by = Math.min(Math.max(8, by), Math.max(8, ch - bh - 8));
+  bubble.style.left = bx + 'px'; bubble.style.top = by + 'px';
+  const top = Math.min(T, by), bottom = Math.max(T + H, by + bh), sh = stage.clientHeight;
+  stage.scrollTo({ top: Math.max(0, (bottom - top) < sh ? (top + bottom) / 2 - sh / 2 : T - 30) });
+}
+function outro() {
+  $('#outro').hidden = false; showMarks(false);
+  i = tour.length; progress(); stage.scrollTo({ top: 0 });
+  chapButtons($('#endBtns'), 'alt');
+  const again = el('button', 'go', '↺ 처음부터 다시'); again.onclick = () => start(chap); $('#endBtns').prepend(again);
+}
+spot.onclick = () => go(i + 1);
+document.addEventListener('keydown', e => {
+  if (!$('#intro').hidden) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); start(null); } return; }
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if ($('#outro').hidden) go(i + 1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); if (!$('#outro').hidden) { $('#outro').hidden = true; showMarks(true); go(tour.length - 1); } else go(i - 1); }
+  else if (e.key === 'Escape') outro();
+});
+window.addEventListener('resize', () => { sizeStage(); if ($('#outro').hidden && $('#intro').hidden && tour.length) place(STEPS[tour[i]]); });
+// 첫 화면: 소개 카드 + 챕터 버튼
+curScreen = 's1'; shot.src = SCREENS.s1; shot.onload = sizeStage; sizeStage(); showMarks(false);
+const sb = $('#startBtns'); const go1 = el('button', 'go', '▶ 데모 시작 · ' + STEPS.length + '단계'); go1.onclick = () => start(null); sb.append(go1);
+for (const [label, c] of CHAPS.slice(1)) { const b = el('button', 'alt', label + '만 보기 · ' + STEPS.filter(s => s.c === c).length); b.onclick = () => start(c); sb.append(b); }
+chapButtons($('#chap'));
+</script>
+</body>
+</html>

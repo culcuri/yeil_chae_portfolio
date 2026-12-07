@@ -7,3 +7,5 @@
 - 실행 전략: 착수 후 90일에 세 관문(PoC, 실사용 Pilot, 확대 결정)을 두고, 근거 숫자가 원자료와 1건이라도 다르면 그날 기능을 끄는 Stop Rule을 걸었습니다.
 
 원본 3장(고객사명과 고객 발언 원문 줄은 가림)은 [images](images)에 있습니다.
+
+[4–6주차 Discovery, Value Case, 투자안, 도입 계획과 확대 기준](weekly-work.md)
