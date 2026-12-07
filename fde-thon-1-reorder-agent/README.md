@@ -17,6 +17,7 @@ FDE톤 #1 결선(2026-12-05) 프로젝트 정리. 가상 패션 회사 STRATA의
 | [docs/agent-design.md](docs/agent-design.md) | 운영 에이전트의 4층 설계 |
 | [docs/operating-rules.md](docs/operating-rules.md) | 인계 뒤에도 남는 운영 수칙과 기준값 |
 | [docs/reproduce.md](docs/reproduce.md) | 데모 재현 방법과 판단이 나오는 코드 위치 |
+| [team-repo](team-repo) | 팀 저장소 전체(코드, 분석 스크립트, 주최 측 제공 키트) |
 
 결선 발표 덱: https://feze-strata-deck.vercel.app/
 
@@ -24,5 +25,5 @@ FDE톤 #1 결선(2026-12-05) 프로젝트 정리. 가상 패션 회사 STRATA의
 
 - 3인 팀 결과이며 한 사람의 단독 성과가 아닙니다.
 - 이 폴더의 문서는 채예일이 정리했습니다. 담당은 결선 발표(문제 정의, KPI 구조, 발표 자료)입니다.
-- 에이전트 구현 코드는 팀 저장소에 있습니다: https://github.com/yunsulee2/fde-hackathon (`participant-kit/starter/feze.mjs`, `docs/runbook.json`). 이 저장소에는 그 코드를 옮기지 않았습니다.
+- 팀 저장소 전체(34개 파일)를 [team-repo](team-repo)에 그대로 두었습니다. 원본은 https://github.com/yunsulee2/fde-hackathon 이고, 팀원 동의를 받아 옮겼습니다. 에이전트 판단 코드는 `team-repo/participant-kit/starter/feze.mjs`, 기준값은 `team-repo/docs/runbook.json`입니다. 코드 작성자는 팀원이고 라이선스 파일은 없습니다.
 - STRATA는 행사용 가상 회사이고, 수치는 시뮬레이션 값입니다.

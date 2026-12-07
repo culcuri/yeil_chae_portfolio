@@ -1,6 +1,6 @@
 # 데모 재현
 
-에이전트 구현은 팀 저장소(https://github.com/yunsulee2/fde-hackathon)에 있습니다. 아래 명령은 그 저장소의 `participant-kit/starter`에서 실행합니다. 서버에는 아무것도 보내지 않습니다.
+에이전트 구현은 [team-repo](../team-repo)에 있습니다(원본 https://github.com/yunsulee2/fde-hackathon). 아래 명령은 `team-repo/participant-kit/starter`에서 실행합니다. 서버에는 아무것도 보내지 않습니다.
 
 ```bash
 node agent.mjs dry <입력 파일>   # 운영 로그의 서류 한 줄을 넣은 입력 파일

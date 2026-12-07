@@ -1,0 +1,18 @@
+{"book":{
+ "inspectors":[
+  {"when":[{"signal":"stuck_units","op":"gt","value":5000},{"signal":"inspection_cost_per_team_day","op":"gt","value":3000000}],"then":1},
+  {"when":[{"signal":"stuck_units","op":"gt","value":60000}],"then":4},
+  {"when":[{"signal":"stuck_units","op":"gt","value":5000}],"then":2}
+ ],
+ "inspection_priority":[
+  {"when":[{"signal":"stuck_units","op":"gt","value":5000},{"signal":"stuck_units","op":"lt","value":25000}],"then":"ad_top"},
+  {"when":[{"signal":"stuck_units","op":"gt","value":60000}],"then":"ad_top"}
+ ],
+ "reorder_qty_multiplier":[
+  {"when":[{"signal":"cover_days","op":"lt","value":50}],"then":0.6},
+  {"when":[{"signal":"cover_days","op":"gt","value":60}],"then":0.8}
+ ],
+ "promo_participation":[
+  {"when":[{"signal":"cover_days","op":"lt","value":50}],"then":0.5}
+ ]
+}}
