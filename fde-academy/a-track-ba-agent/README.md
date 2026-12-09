@@ -1,5 +1,19 @@
 # BA 업무 자동화 에이전트 (FDE Academy A트랙 실습 평가, 2026-11-21)
 
+## English summary
+
+BA automation agent (FDE Academy A-track practical assessment, 2026-11-21). When a marketer files a Jira ticket, the agent either asks a clarifying question or drafts the recipient list and analysis with an Excel file and validation results, and it attaches them to Jira only after a BA approves. Designed and built in one day from the client scenario given in the course (Nuri Electronics online marketing team).
+
+- Of the fixed 11 steps, the LLM handles only one: turning the request text into a conditional SQL query.
+- Rules such as marketing consent, send limits and members-only sending are enforced by code wrapped around the SQL (`ba/rules.py`, `ba/guards.py`).
+- Results are recounted with an independent query, attachments go out only after human approval, and bulk sends need two approvers.
+- Only the schema and the ticket text go to the external model; result rows never leave the PC (`ba/egress.py`).
+- An evaluation harness turns safeguards off one at a time to check that each one works (two layers off: 6 incidents; on: 0).
+- Evaluation (2026-11-21 run): development gold set 20/20 with 0 critical incidents; 33 paraphrased questions 31/33 with 0 incidents; 13.3 seconds, one LLM call and $0.026 per ticket. The KPI design is in [docs/kpi.md](docs/kpi.md) (Korean).
+- Client data, gold-set answers, run logs and rule configs are not included, so this repository is for reading the structure, not for running it end to end. The public demos run on synthetic data: [web app](https://nuri-ba-agent-demo.vercel.app/) · [31-step interactive demo](https://nuri-ba-agent-demo-walkthrough.vercel.app/).
+
+---
+
 마케터가 지라 티켓을 올리면 에이전트가 되묻기 또는 대상자·분석 초안과 엑셀, 검증 결과를 만들고, BA가 승인한 뒤에만 지라에 첨부합니다. 과제에서 받은 고객사 시나리오(누리전자 온라인마케팅실)를 바탕으로 하루 만에 설계하고 구현했습니다.
 
 ## 설계의 핵심
