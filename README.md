@@ -1,5 +1,7 @@
 # 채예일 | FDE 포트폴리오
 
+**Language:** [English](README.en.md) · 한국어
+
 ## English
 
 Yeil Chae graduated from the FDE Academy (FastCampus, 8 weeks, Oct–Nov 2026) with top honors, and team FEZE placed 4th of about 20 teams at the FDEthon #1 final.

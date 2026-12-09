@@ -1,5 +1,7 @@
 # 회의를 기다리지 않는 리오더
 
+**Language:** [English](README.en.md) · 한국어
+
 ## English summary
 
 **Reorders that don't wait for meetings.** Project write-up from the FDEthon #1 final (December 5, 2026). In an operating simulation of STRATA, a fictional fashion company, for its 26FW season, team FEZE (three people) changed reorder decisions so they no longer wait for meetings and sign-offs, and left behind an operations agent.

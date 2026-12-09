@@ -1,5 +1,7 @@
 # 회의를 기다리지 않는 리오더
 
+**Language:** [English](README.en.md) · 한국어
+
 FDEthon #1 결선 발표 자료. 팀 FEZE (박수연 · 이윤수 · 채예일), STRATA 26FW 운영 시뮬레이션, 2026-12-05.
 
 | 파일 | 내용 |

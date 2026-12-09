@@ -1,5 +1,7 @@
 # BA 업무 자동화 에이전트 (FDE Academy A트랙 실습 평가, 2026-11-21)
 
+**Language:** [English](README.en.md) · 한국어
+
 ## English summary
 
 BA automation agent (FDE Academy A-track practical assessment, 2026-11-21). When a marketer files a Jira ticket, the agent either asks a clarifying question or drafts the recipient list and analysis with an Excel file and validation results, and it attaches them to Jira only after a BA approves. Designed and built in one day from the client scenario given in the course (Nuri Electronics online marketing team).

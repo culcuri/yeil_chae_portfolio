@@ -1,5 +1,7 @@
 # FDE Academy | 채예일
 
+**Language:** [English](README.en.md) · 한국어
+
 ## English
 
 | Assignment | Deliverables and demos |
